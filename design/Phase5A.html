@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IconConverter · Design preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px "Segoe UI",sans-serif}main{max-width:1280px;margin:auto;color:var(--foreground,#192431);--panel:var(--card,#fff);--bg:var(--secondary,#f3f5f8);--line:var(--border,#d9dfe5);--sub:var(--muted-foreground,#546577);--blue:#0969ac;--grid:#e6e9ed;--base:#fafafa}
+main[data-theme=Light]{color-scheme:light;color:#172333;--panel:white;--bg:#f3f5f8;--line:#d9e0e6;--sub:#536578}
+main[data-theme=Dark]{color-scheme:dark;color:#eff4fa;--panel:#252c36;--bg:#181e27;--line:#424b58;--sub:#bdcadb;--grid:#363f4b;--base:#303843;--blue:#1374b9}
+header,footer,.row,label,.tools{display:flex;align-items:center;gap:8px}header,footer{padding:12px 16px;background:var(--bg)}header{font-weight:600;border-bottom:1px solid var(--line)}.push{margin-left:auto}button,select,input[type=number]{color:inherit;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 9px;min-height:32px;cursor:pointer}button:hover,select:hover{border-color:#3892ce}button:focus-visible{outline:2px solid #3892ce}input{accent-color:var(--blue);min-width:0;margin:0}section{display:grid;grid-template-columns:1fr 1.16fr 1fr;background:var(--panel)}article{padding:18px;min-width:0}article+article{border-left:1px solid var(--line)}h2{font-size:16px;margin:0 0 16px;font-weight:600}small,.hint{color:var(--sub);font-size:12px;line-height:1.5}.board{background:repeating-conic-gradient(var(--grid) 0 25%,var(--base) 0 50%) 0 0/16px 16px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden}.source{aspect-ratio:1;margin-bottom:12px}.source canvas{width:83%}canvas{display:block}b{font-weight:600}.tools{margin-top:16px;flex-wrap:wrap}.tools button{flex:auto}svg{vertical-align:-3px;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.field{justify-content:space-between;margin:12px 0}.field select{width:55%}.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;font-variant-numeric:tabular-nums}.sizes label{gap:4px;font-size:13px}hr{border:0;border-top:1px solid var(--line);margin:18px 0}.slider{display:grid;grid-template-columns:62px 1fr 40px;margin:14px 0;gap:6px}.slider input{width:100%}output{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}.link{border:none;color:#258ad1;background:none;padding:0;min-height:20px}#palette{width:32px;height:25px;border:none;background:none}#frames{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:475px;overflow:auto;padding:2px}.tile{padding:0 0 6px;overflow:hidden;min-width:0;font-size:12px}.tile .board{border:0;border-radius:0;height:90px;margin-bottom:6px}.tile canvas{max-width:94%;max-height:84px;object-fit:contain}footer{border-top:1px solid var(--line);font-size:13px}.primary{background:var(--blue);color:white;padding:8px 20px;border-color:transparent;font-weight:600}dialog{color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;width:min(400px,92%);top:70px;bottom:auto}dialog::backdrop{background:#0c152554}#inspection{height:290px;margin:14px 0}#inspection canvas{max-width:100%;image-rendering:pixelated}.hint{margin-top:10px}.mark{width:24px}.muted{color:var(--sub);font-weight:400;font-size:13px}
+@media(max-width:850px){article{padding:12px}body{font-size:13px}.tile .board{height:76px}.tile canvas{max-height:70px}.sizes{grid-template-columns:repeat(3,1fr)}.tools{gap:4px}button{padding:6px}.slider{grid-template-columns:54px 1fr 38px}#frames{gap:6px;max-height:510px}}
+@media(max-width:620px){section{display:block}article+article{border:0;border-top:1px solid var(--line)}.source{max-width:230px;margin:auto auto 12px}#frames{grid-template-columns:repeat(3,1fr)}footer{flex-wrap:wrap}.sizes{grid-template-columns:repeat(4,1fr)}}
+</style>
+<main id="app" data-theme="Light">
+<header><canvas class="mark" id="mark"></canvas>IconConverter<label class="push muted">Theme <select id="theme"><option>Light</option><option>Dark</option><option>System</option></select></label></header>
+<section>
+<article><h2>Source image</h2><div class="board source"><canvas id="source"></canvas></div><b>Summit.svg</b><div class="muted" style="margin-top:4px">512 × 512 · SVG · 2.4 KB</div>
+<div class="tools"><button onclick="demo('Open image')"><svg viewBox="0 0 20 20"><path d="M2 16V4h6l2 2h7v3M2 16l3-7h14l-3 7Z"/></svg> Open…</button><button onclick="demo('Paste')"><svg viewBox="0 0 20 20"><path d="M7 4H4v14h12V4h-3M7 2h6v4H7Z"/></svg> Paste</button></div>
+<div class="hint">Drop an SVG, PNG or JPEG here.</div></article>
+<article><h2>Icon sizes</h2><label class="field">Preset<select id="preset"><option>Standard</option><option>High DPI</option><option>Complete</option><option disabled>Custom</option></select></label><div class="sizes" id="sizes"></div><hr>
+<div class="row"><b style="font-size:16px">Appearance</b><button class="link push" id="reset">Reset</button></div>
+<label class="field">Fit mode<select id="mode"><option>Fit</option><option>Fill</option><option>Stretch</option><option>Original</option></select></label>
+<div class="row"><label><input id="clearBg" type="checkbox" checked> Transparent</label><input class="push" type="color" id="palette" value="#cce6ff" aria-label="Background color"></div>
+<div id="sliders"></div></article>
+<article><h2>Icon previews</h2><div id="frames"></div><div class="hint">Select a size to inspect it at 1:1 or enlarged.</div></article>
+</section>
+<footer><span id="status"></span><button id="save" class="primary push" onclick="demo('Save icon')"><svg viewBox="0 0 20 20"><path d="M3 2h11l4 4v12H3ZM6 2v6h8V2M6 18v-6h9v6"/></svg> Save icon…</button></footer>
+<dialog id="popup"><div class="row"><b id="heading"></b><button class="push" onclick="popup.close()" aria-label="Close">✕</button></div><div id="inspect"><div id="inspection" class="board"></div><div class="row"><button id="zoomView">Actual size</button><select class="push" id="back" aria-label="Preview background"><option>Checkerboard</option><option>White</option><option>Black</option></select></div></div><p id="message"></p></dialog>
+</main>
+<script>
+const [app,mark,theme,source,preset,sizes,mode,clearBg,palette,sliders,frameGrid,statusLine,save,popup,heading,inspect,inspection,zoomView,back,message,reset]= "app mark theme source preset sizes mode clearBg palette sliders frames status save popup heading inspect inspection zoomView back message reset".split(" ").map(id=>document.getElementById(id));
+const all=[16,20,24,32,40,48,64,72,80,96,128,256],presets=[[16,24,32,48,64,128,256],all.filter(n=>![72,80].includes(n)),all];
+const settings=[['Padding',0,49,8],['Corners',0,50,0],['Zoom',1,1000,100],['Move X',-100,100,0],['Move Y',-100,100,0]];
+sizes.innerHTML=all.map(n=>'<label><input type="checkbox" value="'+n+'">'+n+'</label>').join('');
+sliders.innerHTML=settings.map(([title,min,max,v])=>'<label class="slider">'+title+'<input type="range" min="'+min+'" max="'+max+'" value="'+v+'"><output></output></label>').join('');
+const ranges=[...sliders.querySelectorAll('input')],boxes=[...sizes.querySelectorAll('input')];
+function draw(c,n,original=false){
+c.width=c.height=n;const ctx=c.getContext('2d');ctx.scale(n/100,n/100);
+if(!original){let [p,r,z,x,y]=ranges.map(e=>+e.value),a=100-p*2;ctx.beginPath();ctx.roundRect(0,0,100,100,r);ctx.clip();if(!clearBg.checked){ctx.fillStyle=palette.value;ctx.fillRect(0,0,100,100)}ctx.beginPath();ctx.rect(p,p,a,a);ctx.clip();ctx.translate(50+x*a/100,50+y*a/100);let s=(mode.value=='Original'?512/n:a/100)*z/100;ctx.scale(s,s);ctx.translate(-50,-50)}
+function shape(d,color){ctx.fillStyle=color;ctx.fill(new Path2D(d))}
+const sky=ctx.createLinearGradient(0,0,0,95);sky.addColorStop(0,'#072955');sky.addColorStop(.58,'#12649a');sky.addColorStop(1,'#31d2c2');
+let hex=new Path2D('M45 3 Q50 0 55 3 L91 23 Q96 26 96 32 V69 Q96 75 90 78 L55 97 Q50 100 45 97 L10 78 Q4 75 4 69 V32 Q4 26 9 23Z');ctx.clip(hex);ctx.fillStyle=sky;ctx.fillRect(0,0,100,100);
+shape('M51 36a15 15 0 1 0 30 0a15 15 0 1 0 -30 0','#ffbe51');
+shape('M0 68L24 40L40 58L71 39L103 68V100H0Z','#63d8dd');
+shape('M-5 85L41 26L94 90Z','#efffff');
+shape('M41 26L45 54L76 77L90 79Z','#b4eaf4');
+shape('M0 80L32 49L40 54L46 44L83 81L50 100Z','#11739b');
+shape('M0 69Q22 82 54 65T101 57V102H0Z','#28d3bc');
+shape('M0 64Q20 58 52 76Q72 87 103 65V105H0Z','#073660');
+shape('M0 76Q36 96 69 73L101 58V79L51 104Z','#0c537c')
+}
+function update(){ranges.forEach(e=>e.nextElementSibling.value=e.value+'%');let selected=boxes.filter(e=>e.checked);frameGrid.replaceChildren();for(let e of selected){let n=+e.value,b=document.createElement('button');b.className='tile';b.innerHTML='<div class="board"><canvas></canvas></div>'+n+' × '+n;let c=b.querySelector('canvas');draw(c,n);b.onclick=()=>showFrame(c,n);frameGrid.append(b)}save.disabled=!selected.length;statusLine.textContent=selected.length?'Summit.ico  ·  '+selected.length+' size'+(selected.length==1?'':'s')+'  ·  32-bit':'Select at least one icon size.'}
+function applyPreset(){boxes.forEach(b=>b.checked=presets[preset.selectedIndex].includes(+b.value));update()}
+sizes.onchange=()=>{preset.value='Custom';update()};preset.onchange=applyPreset;
+sliders.oninput=mode.onchange=clearBg.onchange=update;palette.oninput=()=>{clearBg.checked=false;update()};
+reset.onclick=()=>{ranges.forEach((r,i)=>r.value=i===2?100:0);mode.selectedIndex=0;clearBg.checked=true;update()};
+theme.onchange=()=>app.dataset.theme=theme.value==='System'?(matchMedia('(prefers-color-scheme: dark)').matches?'Dark':'Light'):theme.value;
+function showFrame(c,n){heading.textContent=n+' × '+n+' pixels';inspect.hidden=false;message.hidden=true;let copy=document.createElement('canvas');copy.width=copy.height=n;copy.getContext('2d').drawImage(c,0,0);inspection.replaceChildren(copy);copy.style.width='256px';zoomView.textContent='Actual size';zoomView.onclick=()=>{let actual=zoomView.textContent==='Actual size';copy.style.width=(actual?n:256)+'px';zoomView.textContent=actual?'Enlarge':'Actual size'};popup.showModal()}
+back.onchange=()=>inspection.style.background=back.selectedIndex?back.value:'';
+function demo(title){heading.textContent=title;inspect.hidden=true;message.hidden=false;message.textContent='Design preview only. File and clipboard actions will be connected in Phase 5C.';popup.showModal()}
+draw(source,512,true);draw(mark,48,true);applyPreset()
+</script></html>
+

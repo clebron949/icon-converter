@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Serilog" Version="4.4.2" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <ProjectReference Include="..\IconConverter.Core\IconConverter.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Update="Conversion\MainForm.Files.cs;Conversion\MainForm.Preview.cs;Conversion\MainForm.Settings.cs;Conversion\MainForm.Updates.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+      <SubType>Code</SubType>
+    </Compile>
+    <EmbeddedResource Remove="Conversion\MainForm.Files.resx;Conversion\MainForm.Preview.resx;Conversion\MainForm.Updates.resx;Conversion\MainForm.Settings.resx" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <ApplicationIcon>Resources\IconConverter.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Authors>Chris Lebron</Authors>
+    <Company>Got Your Software LLC</Company>
+    <Product>Icon Converter</Product>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(UpdateFeedUrl)' != ''">
+    <AssemblyMetadata Include="LanFeedPublicKey" Value="$(LanFeedPublicKey)" Condition="'$(LanFeedPublicKey)' != ''" />
+    <AssemblyMetadata Include="UpdateFeedUrl" Value="$(UpdateFeedUrl)" />
+  </ItemGroup>
+
+</Project>
+
+
+
+

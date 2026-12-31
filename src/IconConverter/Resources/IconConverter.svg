@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#34e4d2"/>
+      <stop offset=".55" stop-color="#04aabc"/>
+      <stop offset="1" stop-color="#045793"/>
+    </linearGradient>
+    <linearGradient id="tile" x1=".25" y1="0" x2=".75" y2="1">
+      <stop stop-color="#488aff"/>
+      <stop offset=".55" stop-color="#2653e5"/>
+      <stop offset="1" stop-color="#4221ac"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#a6f4f2"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="8" width="184" height="174" rx="38" fill="#066289"/>
+  <rect x="4" y="4" width="184" height="170" rx="38" fill="url(#sky)"/>
+  <circle cx="126" cy="42" r="21" fill="#ffe078"/>
+  <path d="M22 127 62 68 Q69 58 76 68 L102 106 123 87 168 153H40Q22 153 22 135Z" fill="url(#snow)"/>
+  <path d="M69 182V116Q69 66 119 66H188V149Q188 182 153 182Z" fill="#04255a" opacity=".32"/>
+  <rect x="80" y="84" width="172" height="168" rx="40" fill="#28168b"/>
+  <rect x="80" y="76" width="172" height="169" rx="40" fill="url(#tile)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="17">
+    <path d="M116 136H214L189 111M214 136L189 161" stroke="white"/>
+    <path d="M216 186H118L143 161M118 186L143 211" stroke="#b6fcff"/>
+  </g>
+</svg>

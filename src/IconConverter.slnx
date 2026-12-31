@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="IconConverter.Core/IconConverter.Core.csproj" />
+  <Project Path="IconConverter.Tests/IconConverter.Tests.csproj" />
+  <Project Path="IconConverter/IconConverter.csproj" />
+</Solution>
