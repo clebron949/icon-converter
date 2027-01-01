@@ -1,0 +1,43 @@
+name: Publish Windows release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Validate version and build GitHub distribution
+        shell: pwsh
+        run: |
+          $version = (dotnet msbuild src/IconConverter/IconConverter.csproj -getProperty:Version | Select-Object -Last 1).Trim()
+          if ($LASTEXITCODE -or $env:GITHUB_REF_NAME -cne "v$version") {
+              throw "Tag must match the project version v$version."
+          }
+          ./scripts/Publish-Release.ps1 -Provider GitHub -FeedUrl "https://github.com/$env:GITHUB_REPOSITORY"
+      - name: Publish release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = $tag.Substring(1)
+          $directory = "Releases/GitHub/$version"
+          $files = @(
+              "$directory/IconConverter-win-Setup.exe"
+              "$directory/IconConverter-win-Portable.zip"
+              "$directory/IconConverter-$version-full.nupkg"
+              "$directory/releases.win.json"
+          )
+          gh release create $tag --verify-tag --title "Icon Converter $tag" --generate-notes @files

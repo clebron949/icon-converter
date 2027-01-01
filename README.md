@@ -73,7 +73,24 @@ Set the stable three-part version in `src/IconConverter/IconConverter.csproj`. R
 .\scripts\Publish-Release.ps1 -ShareUrl 'https://cloud.example.com/s/SHARE_TOKEN'
 ```
 
-The script restores local tools, checks formatting, builds, tests, publishes self-contained Windows x64 binaries and runs Velopack. It checks the full package hash and writes unsigned files under `Releases/<version>/`. Use a fresh version for each published release. The share link is visible in distributed builds. Use a dedicated read-only folder with no password or credentials.
+The script restores local tools, checks formatting, builds, tests, publishes self-contained Windows x64 binaries and runs Velopack. It checks the full package hash and writes files under `Releases/<provider>/<version>/`. Use a fresh version for each published release. The feed URL is visible in distributed builds. Use a dedicated read-only folder with no password or credentials.
+
+### Choose a distribution
+
+Each build checks one source. Nextcloud is the default and accepts the existing `-ShareUrl` option. To build for a public GitHub repository or an HTTPS folder, use one of these commands.
+
+```powershell
+.\scripts\Publish-Release.ps1 -Provider GitHub -FeedUrl https://github.com/clebron949/icon-converter
+.\scripts\Publish-Release.ps1 -Provider Https -FeedUrl https://downloads.example.com/icons/
+```
+
+For HTTPS hosting, copy the full package, installer and ZIP into the feed folder, then replace `releases.win.json` last. Keep each provider's files separate. Existing Nextcloud installations continue checking Nextcloud. To switch providers, install the destination build manually. The builds share an application ID and are intended as alternatives on a given machine.
+
+### Publish a public GitHub release
+
+Push a stable tag such as `v1.1.0` on a commit containing the release workflow and matching project version. GitHub Actions runs the release script on Windows and publishes the installer, portable ZIP, full package and manifest to that tag's release. The workflow needs permission to write repository contents. Only the publishing step receives the GitHub token. The desktop app reads public releases anonymously.
+
+The workflow runs on new tag pushes. Existing tags do not trigger it retroactively. Verify the four assets on the release page and check for updates from an earlier GitHub build. Publish Nextcloud and HTTPS distributions separately.
 
 ### Signed LAN updates
 

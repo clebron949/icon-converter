@@ -1,22 +1,34 @@
-# Run from PowerShell with -ShareUrl pointing at the read-only Nextcloud folder.
+# Select one update source per distribution.
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)]
-    [uri] $ShareUrl,
+    [Alias('ShareUrl')]
+    [uri] $FeedUrl,
+    [ValidateSet('Nextcloud', 'GitHub', 'Https')]
+    [string] $Provider = 'Nextcloud',
     [switch] $AllowHttpChecks,
     [switch] $SignedLanUpdates
 )
 
 $ErrorActionPreference = 'Stop'
-if (-not $ShareUrl.IsAbsoluteUri -or $ShareUrl.UserInfo -or $ShareUrl.Query -or $ShareUrl.Fragment -or
-    $ShareUrl.AbsolutePath -notmatch '/(s|public\.php/dav/files)/[a-zA-Z0-9_-]+/?$') {
+$Provider = @{'nextcloud'='Nextcloud'; 'github'='GitHub'; 'https'='Https'}[$Provider]
+if (-not $FeedUrl.IsAbsoluteUri -or !$FeedUrl.Host -or $FeedUrl.UserInfo -or $FeedUrl.Query -or $FeedUrl.Fragment) {
+    throw 'Use an absolute feed URL without credentials, query or fragment.'
+}
+if ($Provider -ne 'Nextcloud' -and ($FeedUrl.Scheme -ne 'https' -or $AllowHttpChecks -or $SignedLanUpdates)) {
+    throw 'GitHub and generic web feeds require HTTPS without LAN switches.'
+}
+if ($Provider -eq 'GitHub' -and $FeedUrl.AbsoluteUri -notmatch '^https://github\.com/[\w-]+/[\w.-]+/?$') {
+    throw 'Use https://github.com/OWNER/REPOSITORY for a public repository.'
+}
+if ($Provider -eq 'Nextcloud' -and $FeedUrl.AbsolutePath -notmatch '/(s|public\.php/dav/files)/[a-zA-Z0-9_-]+/?$') {
     throw 'Supply a public Nextcloud folder share URL without credentials or query parameters.'
 }
 $publicKey = ''
 $keyName = 'GotYourSoftware.IconConverter.LanFeed.v1'
 if ($SignedLanUpdates) {
-    if ($AllowHttpChecks -or $ShareUrl.Scheme -ne 'http' -or
-        $ShareUrl.HostNameType -ne 'IPv4' -or $ShareUrl.Host -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)') {
+    if ($AllowHttpChecks -or $FeedUrl.Scheme -ne 'http' -or
+        $FeedUrl.HostNameType -ne 'IPv4' -or $FeedUrl.Host -notmatch '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)') {
         throw 'Use -SignedLanUpdates alone with an HTTP share on a private IPv4 address.'
     }
     if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Signed LAN releases require PowerShell 7 on Windows.' }
@@ -29,8 +41,8 @@ if ($SignedLanUpdates) {
     $signer = [Security.Cryptography.ECDsaCng]::new($key)
     $key.Dispose()
     $publicKey = [Convert]::ToBase64String($signer.ExportSubjectPublicKeyInfo())
-} elseif ($ShareUrl.Scheme -ne 'https') {
-    if ($ShareUrl.Scheme -ne 'http' -or -not $AllowHttpChecks) {
+} elseif ($FeedUrl.Scheme -ne 'https') {
+    if ($FeedUrl.Scheme -ne 'http' -or -not $AllowHttpChecks) {
         throw 'Use HTTPS or specify -AllowHttpChecks for a check-only HTTP build.'
     }
     Write-Warning 'HTTP test build. In-app downloads and installation are disabled.'
@@ -47,7 +59,7 @@ try {
     $version = (Invoke-ReleaseDotNet msbuild $project '-getProperty:Version' | Select-Object -Last 1).Trim()
     if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Use a major.minor.patch project version.' }
     $runtime = 'win-x64'
-    $output = Join-Path $PWD "Releases/$version"
+    $output = Join-Path $PWD "Releases/$Provider/$version"
     $publish = Join-Path $PWD "src/IconConverter/bin/pack/$([guid]::NewGuid())"
     if (Test-Path -LiteralPath $output) { throw "Already exists: $output. Use a new version or archive the previous output." }
 
@@ -56,7 +68,7 @@ try {
     Invoke-ReleaseDotNet csharpier check @sources
     Invoke-ReleaseDotNet build src -c Release
     Invoke-ReleaseDotNet test src -c Release --no-build
-    Invoke-ReleaseDotNet publish $project -c Release -r $runtime --self-contained true -o $publish "-p:UpdateFeedUrl=$($ShareUrl.AbsoluteUri)" "-p:LanFeedPublicKey=$publicKey"
+    Invoke-ReleaseDotNet publish $project -c Release -r $runtime --self-contained true -o $publish "-p:UpdateProvider=$Provider" "-p:UpdateFeedUrl=$($FeedUrl.AbsoluteUri)" "-p:LanFeedPublicKey=$publicKey"
     Invoke-ReleaseDotNet vpk pack --runtime $runtime --packId IconConverter --packVersion $version --packDir $publish --mainExe IconConverter.exe --packTitle 'Icon Converter' --packAuthors 'Got Your Software LLC' --icon src/IconConverter/Resources/IconConverter.ico --outputDir $output
     $feed = Get-Content -LiteralPath (Join-Path $output 'releases.win.json') -Raw | ConvertFrom-Json
     $package = $feed.Assets | Where-Object { $_.Type -eq 'Full' -and $_.Version -eq $version }

@@ -1,4 +1,3 @@
-using System.Reflection;
 using Velopack;
 
 namespace IconConverter.Updates;
@@ -17,83 +16,15 @@ internal sealed class UpdateService
 
     public static UpdateService? Create()
     {
-        var feed = typeof(UpdateService)
-            .Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(attribute => attribute.Key == "UpdateFeedUrl")
-            ?.Value;
+        var source = UpdateSourceFactory.Create(out bool canDownload);
 
-        if (string.IsNullOrWhiteSpace(feed))
+        if (source == null)
         {
             return null;
         }
 
-        var address = GetFeedAddress(feed);
-        var publicKey = typeof(UpdateService)
-            .Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-            .FirstOrDefault(attribute => attribute.Key == "LanFeedPublicKey")
-            ?.Value;
-        bool signedLan = address.Scheme == Uri.UriSchemeHttp && !string.IsNullOrEmpty(publicKey);
-        var manager = signedLan
-            ? new UpdateManager(source: new SignedLanSource(address, publicKey!))
-            : new UpdateManager(urlOrPath: address.AbsoluteUri);
-
-        return manager.IsInstalled
-            ? new UpdateService(manager, signedLan || address.Scheme == Uri.UriSchemeHttps)
-            : null;
-    }
-
-    internal static Uri GetFeedAddress(string feed)
-    {
-        bool parsed = Uri.TryCreate(
-            uriString: feed,
-            uriKind: UriKind.Absolute,
-            result: out var address
-        );
-
-        if (
-            !parsed
-            || address == null
-            || (address.Scheme != Uri.UriSchemeHttps && address.Scheme != Uri.UriSchemeHttp)
-            || address.UserInfo.Length != 0
-            || address.Query.Length != 0
-            || address.Fragment.Length != 0
-        )
-        {
-            throw new ArgumentException(
-                "Use a web folder URL without credentials, query or fragment.",
-                nameof(feed)
-            );
-        }
-
-        string path = address.AbsoluteUri.TrimEnd('/');
-        int share = path.LastIndexOf("/s/", StringComparison.Ordinal);
-
-        if (
-            share >= 0
-            && !address.AbsolutePath.Contains("/public.php/dav/files/", StringComparison.Ordinal)
-        )
-        {
-            string token = path[(share + 3)..];
-
-            if (token.Contains('/'))
-            {
-                throw new ArgumentException(
-                    "Use the share root for the release folder.",
-                    nameof(feed)
-                );
-            }
-
-            string root = path[..share];
-
-            if (root.EndsWith("/index.php", StringComparison.OrdinalIgnoreCase))
-            {
-                root = root[..^"/index.php".Length];
-            }
-
-            path = $"{root}/public.php/dav/files/{token}";
-        }
-
-        return new Uri(path + "/");
+        var manager = new UpdateManager(source);
+        return manager.IsInstalled ? new UpdateService(manager, canDownload) : null;
     }
 
     public async Task<UpdateInfo?> CheckAsync(CancellationToken cancellationToken)
