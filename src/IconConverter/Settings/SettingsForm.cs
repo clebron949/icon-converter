@@ -19,9 +19,7 @@ public partial class SettingsForm : Form
     {
         Startup_CheckBox.Checked = preferences.CheckOnStartup;
         Product_PictureBox.Image = icon.ToBitmap();
-        var version = typeof(SettingsForm).Assembly.GetName().Version!;
-        Product_Label.Text =
-            $"Icon Converter v{version.ToString(3)}\nChris Lebron\nGot Your Software LLC";
+        Product_Label.Text = $"{Program.DisplayName}\nChris Lebron\nGot Your Software LLC";
     }
 
     internal void ShowUpdateStatus(string message, bool canCheck)

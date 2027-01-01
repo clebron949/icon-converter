@@ -82,9 +82,10 @@ internal static class ThemeManager
             control.ForeColor = dark ? Color.LightSkyBlue : ColorTranslator.FromHtml("#0969AC");
         }
 
-        if (control.Name == "Save_Button")
+        if (control is Button { Name: "Save_Button" } saveButton)
         {
-            control.ForeColor = Color.White;
+            saveButton.ForeColor = Color.White;
+            saveButton.FlatAppearance.MouseOverBackColor = ColorTranslator.FromHtml("#07548A");
         }
 
         foreach (Control child in control.Controls)

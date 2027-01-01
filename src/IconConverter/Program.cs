@@ -11,6 +11,13 @@ namespace IconConverter;
 
 internal static class Program
 {
+#if DEBUG
+    internal static string DisplayName => "Icon Converter (Debug build)";
+#else
+    internal static string DisplayName =>
+        $"Icon Converter v{typeof(Program).Assembly.GetName().Version!.ToString(3)}";
+#endif
+
     [STAThread]
     private static void Main()
     {

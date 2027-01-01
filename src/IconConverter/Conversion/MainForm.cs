@@ -34,8 +34,7 @@ public partial class MainForm : Form
         _preferences = preferences;
         _logger = logger;
         InitializeComponent();
-        var version = typeof(MainForm).Assembly.GetName().Version!;
-        Text = $"Icon Converter v{version.ToString(3)}";
+        Text = Program.DisplayName;
     }
 
     protected override void OnLoad(EventArgs e)

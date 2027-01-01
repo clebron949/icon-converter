@@ -5,6 +5,11 @@ namespace IconConverter.Preview;
 
 public class PreviewSurface : PictureBox
 {
+    public PreviewSurface()
+    {
+        ResizeRedraw = true;
+    }
+
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color? Matte { get; set; }
 
