@@ -90,7 +90,9 @@ For HTTPS hosting, copy the full package, installer and ZIP into the feed folder
 
 Push a stable tag such as `v1.1.0` on a commit containing the release workflow and matching project version. GitHub Actions runs the release script on Windows and publishes the installer, portable ZIP, full package and manifest to that tag's release. The workflow needs permission to write repository contents. Only the publishing step receives the GitHub token. The desktop app reads public releases anonymously.
 
-The workflow runs on new tag pushes. Existing tags do not trigger it retroactively. Verify the four assets on the release page and check for updates from an earlier GitHub build. Publish Nextcloud and HTTPS distributions separately.
+The workflow runs on new `v*` tag pushes and accepts only stable versions such as `v1.1.0`. If a push creates no run, open **Actions → Publish Windows release → Run workflow**, select `main` and enter the existing tag. The workflow builds the tagged source. It does not move the tag or overwrite an existing release.
+
+Verify the four assets on the release page and check for updates from an earlier GitHub build. Publish Nextcloud and HTTPS distributions separately.
 
 ### Signed LAN updates
 

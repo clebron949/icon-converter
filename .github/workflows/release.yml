@@ -3,7 +3,16 @@ name: Publish Windows release
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v1.1.0)
+        required: true
+        type: string
+
+concurrency:
+  group: windows-release-${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -11,9 +20,18 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Validate stable release tag
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') {
+              throw 'Expected a stable tag in the form v1.2.3.'
+          }
       - uses: actions/checkout@v4
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
@@ -22,7 +40,7 @@ jobs:
         shell: pwsh
         run: |
           $version = (dotnet msbuild src/IconConverter/IconConverter.csproj -getProperty:Version | Select-Object -Last 1).Trim()
-          if ($LASTEXITCODE -or $env:GITHUB_REF_NAME -cne "v$version") {
+          if ($LASTEXITCODE -or $env:RELEASE_TAG -cne "v$version") {
               throw "Tag must match the project version v$version."
           }
           ./scripts/Publish-Release.ps1 -Provider GitHub -FeedUrl "https://github.com/$env:GITHUB_REPOSITORY"
@@ -31,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = $env:GITHUB_REF_NAME
+          $tag = $env:RELEASE_TAG
           $version = $tag.Substring(1)
           $directory = "Releases/GitHub/$version"
           $files = @(
