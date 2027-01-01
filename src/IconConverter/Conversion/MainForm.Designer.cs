@@ -160,7 +160,7 @@ partial class MainForm
         ApplicationName_Label.Dock = DockStyle.Fill;
         ApplicationName_Label.Margin = new Padding(0);
         ApplicationName_Label.TabIndex = 0;
-        ApplicationName_Label.Text = "IconConverter";
+        ApplicationName_Label.Text = "Icon Converter";
         ApplicationName_Label.TextAlign = ContentAlignment.MiddleLeft;
         ApplicationName_Label.AutoEllipsis = true;
         ApplicationName_Label.Font = new Font("Segoe UI Semibold", 12F);
