@@ -88,6 +88,24 @@ For HTTPS hosting, copy the full package, installer and ZIP into the feed folder
 
 ### Publish a public GitHub release
 
+Use PowerShell 7 with Git, the .NET 11 SDK and an authenticated GitHub CLI (`gh auth login`). Commit the changes you want to ship on `main` and start with a clean working tree. Leave the project version unchanged. Preview the next tag, then choose **one** release command.
+
+```powershell
+.\scripts\New-Release.ps1 -Bump Patch -WhatIf
+
+# Choose one of these alternatives
+.\scripts\New-Release.ps1 -Bump Patch
+.\scripts\New-Release.ps1 -Bump Minor
+.\scripts\New-Release.ps1 -Bump Major
+.\scripts\New-Release.ps1 -Version 1.2.0
+```
+
+From 1.1.1, these increments produce 1.1.2, 1.2.0 and 2.0.0 respectively. Enter an explicit version without the `v` prefix. `-WhatIf` only previews the version and destination. A real run checks the branch, working tree and tags, updates the project version, checks formatting, builds and runs tests. It commits only the version change, pushes all pending commits on `main`, pushes an annotated tag, then monitors GitHub Actions and prints the release URL.
+
+If local validation fails, the script restores the version unless the project file changed during the run. After a successful commit, a push or workflow failure leaves the commit and any created tag intact. Check Git and Actions before retrying. Avoid bumping the version a second time for the same release.
+
+#### Manual publishing and recovery
+
 Push a stable tag such as `v1.1.0` on a commit containing the release workflow and matching project version. GitHub Actions runs the release script on Windows and publishes the installer, portable ZIP, full package and manifest to that tag's release. The workflow needs permission to write repository contents. Only the publishing step receives the GitHub token. The desktop app reads public releases anonymously.
 
 The workflow runs on new `v*` tag pushes and accepts only stable versions such as `v1.1.0`. If a push creates no run, open **Actions → Publish Windows release → Run workflow**, select `main` and enter the existing tag. The workflow builds the tagged source. It does not move the tag or overwrite an existing release.
